@@ -1,0 +1,19 @@
+{
+    "name": "global-location-explorer",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc location-service.ts --noEmit --target ES2020 --module ESNext --lib ES2020,DOM && vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "leaflet": "^1.9.4"
+    },
+    "devDependencies": {
+        "@typescript/typescript-win32-x64": "^7.0.2",
+        "typescript": "^7.0.2",
+        "vite": "^6.4.1"
+    }
+}

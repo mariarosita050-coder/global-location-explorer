@@ -1,0 +1,206 @@
+/* =========================
+   1. GLOBAL STYLE
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+/* =========================
+   2. HEADER
+========================= */
+
+header {
+    max-width: 1200px;
+    margin: 0 auto 30px;
+}
+
+h1 {
+    color: #1d4ed8;
+    font-size: 36px;
+    margin: 0;
+}
+
+/* =========================
+   3. MAIN CONTENT
+========================= */
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+section {
+    background-color: #ffffff;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+h2 {
+    color: #1e293b;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* =========================
+   4. SEARCH SECTION
+========================= */
+
+.search-section {
+    background-color: #eaf1ff;
+    padding: 30px;
+    border: 1px solid #cbdcff;
+    border-radius: 12px;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-form label {
+    font-weight: bold;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.search-form button,
+#favoriteButton,
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+#status {
+    min-height: 24px;
+    margin-bottom: 0;
+}
+
+/* =========================
+   5. MAP
+========================= */
+
+#map {
+    width: 100%;
+    height: 450px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+}
+
+/* =========================
+   6. LOCATION INFORMATION
+========================= */
+
+article {
+    padding: 20px;
+    background-color: #f8fafc;
+    border-radius: 10px;
+}
+
+article h3 {
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+article p {
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+/* =========================
+   7. RECENT AND FAVORITES
+========================= */
+
+ul {
+    padding-left: 24px;
+}
+
+li {
+    margin-bottom: 10px;
+}
+
+/* =========================
+   8. FOOTER
+========================= */
+
+footer {
+    max-width: 1200px;
+    margin: 30px auto 0;
+    padding: 20px 0;
+    text-align: center;
+    color: #64748b;
+}
+
+/* =========================
+   9. RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 14px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    section {
+        padding: 18px;
+    }
+
+    .search-section {
+        padding: 20px;
+    }
+
+    .search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-form input {
+        width: 100%;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+
+    #map {
+        height: 350px;
+    }
+}

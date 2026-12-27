@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Global Location Explorer</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <!-- MapLibre CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css"
+    >
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
+                "maplibre-gl": "https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Global Location Explorer</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <h2>Explore the World</h2>
+
+            <form id="searchForm" class="search-form">
+                <label for="location">Search for a city</label>
+
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    autocomplete="off"
+                >
+
+                <button type="submit">Search</button>
+            </form>
+
+            <p id="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- Map Section -->
+        <section>
+            <h2>Location Map</h2>
+
+            <div
+                id="map"
+                role="region"
+                aria-label="Map showing the searched location"
+            ></div>
+        </section>
+
+        <!-- Location Information -->
+        <section>
+            <h2>Location Information</h2>
+
+            <article>
+                <h3>City</h3>
+                <p id="city"></p>
+
+                <h3>Country</h3>
+                <p id="country"></p>
+
+                <h3>Latitude</h3>
+                <p id="latitude"></p>
+
+                <h3>Longitude</h3>
+                <p id="longitude"></p>
+
+                <button id="favoriteButton" type="button">
+                    Add to Favorites
+                </button>
+            </article>
+        </section>
+
+        <!-- Recent Searches -->
+        <section>
+            <h2>Recent Searches</h2>
+
+            <ul id="recentSearches"></ul>
+        </section>
+
+        <!-- Favorite Locations -->
+        <section>
+            <h2>Favorite Locations</h2>
+
+            <ul id="favoriteLocations"></ul>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>Global Location Explorer</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>
+
+
+
