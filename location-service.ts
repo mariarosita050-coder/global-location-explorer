@@ -1,12 +1,10 @@
 // ==========================================
 // GLOBAL LOCATION EXPLORER
-// DAY 33 - DAY 34
-// LOCATION SERVICE
+// DAY 35 - LOCATION SERVICE IMPROVEMENT
 // ==========================================
 
-
 // ==========================================
-// DAY 33 - INTERFACE DATA LOKASI
+// INTERFACE DATA LOKASI
 // ==========================================
 
 export interface LocationResult {
@@ -16,9 +14,8 @@ export interface LocationResult {
     longitude: number;
 }
 
-
 // ==========================================
-// DAY 34 - INTERFACE FAVORITE LOCATION
+// INTERFACE FAVORITE LOCATION
 // ==========================================
 
 export interface FavoriteLocation {
@@ -26,64 +23,77 @@ export interface FavoriteLocation {
     country: string;
 }
 
-
 // ==========================================
-// DAY 33 - INTERFACE RESPONSE API
+// INTERFACE RESPONSE API
 // ==========================================
 
 interface GeocodingResponse {
-    results?: LocationResult[];
+    results?: unknown;
 }
 
+// ==========================================
+// VALIDATE API LOCATION DATA
+// ==========================================
+
+function isValidLocation(data: unknown): data is LocationResult {
+    if (data === null || typeof data !== "object") {
+        return false;
+    }
+
+    const location = data as Record<string, unknown>;
+
+    return (
+        typeof location.name === "string" &&
+        location.name.trim() !== "" &&
+        typeof location.country === "string" &&
+        location.country.trim() !== "" &&
+        typeof location.latitude === "number" &&
+        Number.isFinite(location.latitude) &&
+        typeof location.longitude === "number" &&
+        Number.isFinite(location.longitude)
+    );
+}
 
 // ==========================================
-// DAY 33 - FUNCTION SEARCH LOCATION
+// SEARCH LOCATION
 // ==========================================
 
 export async function searchLocation(
     city: string
 ): Promise<LocationResult> {
 
-    // CLEAN CITY NAME
     const cleanCity = city.trim();
 
-    // VALIDATE CITY INPUT
     if (cleanCity === "") {
         throw new Error("Please enter a city.");
     }
 
-    // API URL
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanCity)}&count=1&language=en&format=json`;
 
-    // FETCH API
     const response = await fetch(url);
 
-    // CHECK RESPONSE
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
     }
 
-    // CONVERT JSON DATA
     const data: GeocodingResponse = await response.json();
 
-    // GET FIRST LOCATION
-    const location = data.results?.[0];
-
-    // CHECK LOCATION
-    if (!location) {
-        throw new Error("Location not found.");
+    if (!Array.isArray(data.results)) {
+        throw new Error("Invalid API response.");
     }
 
-    // RETURN LOCATION DATA
+    const location = data.results[0];
+
+    if (!isValidLocation(location)) {
+        throw new Error("Location not found or invalid API data.");
+    }
+
     return location;
 }
 
-
 // ==========================================
-// DAY 34 - FAVORITE LOCATION FUNCTIONS
-// ==========================================
-
 // CHECK FAVORITE LOCATION
+// ==========================================
 
 export function isFavorite(
     favorites: FavoriteLocation[],
@@ -91,20 +101,16 @@ export function isFavorite(
 ): boolean {
 
     return favorites.some(function (favorite) {
-
         return (
-            favorite.name.toLowerCase() ===
-            location.name.toLowerCase() &&
-
-            favorite.country.toLowerCase() ===
-            location.country.toLowerCase()
+            favorite.name.toLowerCase() === location.name.toLowerCase() &&
+            favorite.country.toLowerCase() === location.country.toLowerCase()
         );
-
     });
-
 }
 
+// ==========================================
 // ADD FAVORITE LOCATION
+// ==========================================
 
 export function addFavorite(
     favorites: FavoriteLocation[],
@@ -116,10 +122,11 @@ export function addFavorite(
     }
 
     return [...favorites, location];
-
 }
 
+// ==========================================
 // REMOVE FAVORITE LOCATION
+// ==========================================
 
 export function removeFavorite(
     favorites: FavoriteLocation[],
@@ -127,17 +134,9 @@ export function removeFavorite(
 ): FavoriteLocation[] {
 
     return favorites.filter(function (favorite) {
-
         return !(
-            favorite.name.toLowerCase() ===
-            location.name.toLowerCase() &&
-
-            favorite.country.toLowerCase() ===
-            location.country.toLowerCase()
+            favorite.name.toLowerCase() === location.name.toLowerCase() &&
+            favorite.country.toLowerCase() === location.country.toLowerCase()
         );
-
     });
-
 }
-
-

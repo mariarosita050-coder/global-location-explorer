@@ -4,9 +4,12 @@
 // ==========================================
 
 // DAY 1 - IMPORT LIBRARIES
+
 import * as L from "leaflet";
 
-import { maplibreGL } from "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs";
+import {
+    maplibreGL
+} from "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs";
 
 import {
     searchLocation,
@@ -15,30 +18,68 @@ import {
     removeFavorite
 } from "./location-service.ts";
 
+
 // ==========================================
-// DAY 2 - SELECT HTML ELEMENTS
+// DAY 2 - VALIDATE HTML ELEMENTS
 // ==========================================
 
-const locationInput = document.getElementById("location");
-const recentSearchesElement = document.getElementById("recentSearches");
-const favoriteLocationsElement = document.getElementById("favoriteLocations");
-const favoriteButton = document.getElementById("favoriteButton");
-const statusElement = document.getElementById("status");
+function getRequiredElement(id) {
+    const element = document.getElementById(id);
 
-const searchForm = document.getElementById("searchForm");
+    if (!element) {
+        throw new Error(
+            `Required HTML element not found: #${id}`
+        );
+    }
+
+    return element;
+}
+
+const locationInput = getRequiredElement("location");
+
+const recentSearchesElement =
+    getRequiredElement("recentSearches");
+
+const favoriteLocationsElement =
+    getRequiredElement("favoriteLocations");
+
+const favoriteButton =
+    getRequiredElement("favoriteButton");
+
+const statusElement =
+    getRequiredElement("status");
+
+const searchForm =
+    getRequiredElement("searchForm");
+
+const cityElement =
+    getRequiredElement("city");
+
+const countryElement =
+    getRequiredElement("country");
+
+const latitudeElement =
+    getRequiredElement("latitude");
+
+const longitudeElement =
+    getRequiredElement("longitude");
+
+const mapElement =
+    getRequiredElement("map");
 
 const searchButton = searchForm.querySelector(
     'button[type="submit"]'
 );
 
-const cityElement = document.getElementById("city");
-const countryElement = document.getElementById("country");
-const latitudeElement = document.getElementById("latitude");
-const longitudeElement = document.getElementById("longitude");
+if (!searchButton) {
+    throw new Error(
+        "Search submit button was not found."
+    );
+}
 
 
 // ==========================================
-// DAY 3 - LOAD DATA FROM LOCAL STORAGE
+// DAY 3 - VALIDATE LOCAL STORAGE DATA
 // ==========================================
 
 function loadStorage(key) {
@@ -51,26 +92,81 @@ function loadStorage(key) {
 
         const parsedData = JSON.parse(savedData);
 
-        return Array.isArray(parsedData) ? parsedData : [];
+        if (!Array.isArray(parsedData)) {
+            return [];
+        }
+
+        if (key === "recentCities") {
+            return parsedData.filter(function (city) {
+                return (
+                    typeof city === "string" &&
+                    city.trim() !== ""
+                );
+            });
+        }
+
+        if (key === "favoriteLocations") {
+            return parsedData.filter(function (location) {
+                return (
+                    location !== null &&
+                    typeof location === "object" &&
+                    typeof location.name === "string" &&
+                    typeof location.country === "string" &&
+                    location.name.trim() !== "" &&
+                    location.country.trim() !== ""
+                );
+            });
+        }
+
+        return [];
 
     } catch (error) {
-        console.error(`Failed to load ${key}:`, error);
+        console.error(
+            `Failed to load ${key}:`,
+            error
+        );
+
         return [];
+    }
+}
+
+
+// ==========================================
+// DAY 4 - SAVE DATA TO LOCAL STORAGE
+// ==========================================
+
+function saveStorage(key, data) {
+    try {
+        localStorage.setItem(
+            key,
+            JSON.stringify(data)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            `Failed to save ${key}:`,
+            error
+        );
+
+        return false;
     }
 }
 
 let recentCities = loadStorage("recentCities");
 
-let favoriteLocations = loadStorage("favoriteLocations");
+let favoriteLocations =
+    loadStorage("favoriteLocations");
 
 let currentLocation = null;
 
 
 // ==========================================
-// DAY 4 - INITIALIZE MAP
+// DAY 5 - INITIALIZE MAP
 // ==========================================
 
-const map = L.map("map").setView(
+const map = L.map(mapElement).setView(
     [35.6895, 139.69171],
     10
 );
@@ -83,160 +179,197 @@ let marker = null;
 
 
 // ==========================================
-// DAY 5 - RENDER RECENT SEARCHES
+// DAY 6 - CLEAR LOCATION INFORMATION
 // ==========================================
 
-function renderRecentSearches() {
+function clearLocationDisplay() {
+    cityElement.textContent = "";
+    countryElement.textContent = "";
+    latitudeElement.textContent = "";
+    longitudeElement.textContent = "";
 
-    recentSearchesElement.replaceChildren();
-
-    recentCities.forEach(function (city) {
-
-        const recentItem = document.createElement("li");
-
-        recentItem.textContent = city;
-
-        recentSearchesElement.appendChild(recentItem);
-
-    });
-
+    if (marker) {
+        marker.remove();
+        marker = null;
+    }
 }
 
 
 // ==========================================
-// DAY 6 - RENDER FAVORITE LOCATIONS
+// DAY 7 - RENDER RECENT SEARCHES
+// ==========================================
+
+function renderRecentSearches() {
+    recentSearchesElement.replaceChildren();
+
+    recentCities.forEach(function (city) {
+        const recentItem =
+            document.createElement("li");
+
+        const recentButton =
+            document.createElement("button");
+
+        recentButton.type = "button";
+
+        recentButton.textContent = city;
+
+        recentButton.addEventListener(
+            "click",
+            function () {
+                locationInput.value = city;
+
+                getData();
+            }
+        );
+
+        recentItem.appendChild(recentButton);
+
+        recentSearchesElement.appendChild(
+            recentItem
+        );
+    });
+}
+
+
+// ==========================================
+// DAY 8 - RENDER FAVORITE LOCATIONS
 // ==========================================
 
 function renderFavoriteLocations() {
-
     favoriteLocationsElement.replaceChildren();
 
     favoriteLocations.forEach(function (location) {
+        const favoriteItem =
+            document.createElement("li");
 
-        const favoriteItem = document.createElement("li");
-
-        const favoriteText = document.createElement("span");
+        const favoriteText =
+            document.createElement("span");
 
         favoriteText.textContent =
-            `${location.name} - ${location.country} `;
+            `${location.name} - ${location.country}`;
 
-        const removeButton = document.createElement("button");
+        const removeButton =
+            document.createElement("button");
 
         removeButton.textContent = "Remove";
 
         removeButton.type = "button";
 
-        removeButton.addEventListener("click", function () {
+        removeButton.addEventListener(
+            "click",
+            function () {
+                const updatedFavorites =
+                    removeFavorite(
+                        favoriteLocations,
+                        location
+                    );
 
-            // REMOVE FAVORITE USING TYPESCRIPT
-            favoriteLocations = removeFavorite(
-                favoriteLocations,
-                location
-            );
+                favoriteLocations = updatedFavorites;
 
-            // SAVE UPDATED FAVORITES
-            localStorage.setItem(
-                "favoriteLocations",
-                JSON.stringify(favoriteLocations)
-            );
+                const saved = saveStorage(
+                    "favoriteLocations",
+                    favoriteLocations
+                );
 
-            // UPDATE FAVORITE DISPLAY
-            renderFavoriteLocations();
+                renderFavoriteLocations();
 
-            statusElement.textContent =
-                `${location.name} removed from favorites!`;
-
-        });
+                statusElement.textContent = saved
+                    ? `${location.name} removed from favorites!`
+                    : `${location.name} removed for this session, but could not be saved.`;
+            }
+        );
 
         favoriteItem.append(
             favoriteText,
             removeButton
         );
 
-        favoriteLocationsElement.appendChild(favoriteItem);
-
+        favoriteLocationsElement.appendChild(
+            favoriteItem
+        );
     });
-
 }
+
+
+// ==========================================
+// DAY 9 - INITIAL RENDER
+// ==========================================
 
 renderRecentSearches();
 
 renderFavoriteLocations();
 
-// ==========================================
-// DAY 7 - SEARCH FORM EVENT
-// ==========================================
-
-searchForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    console.log("Form submitted");
-
-    console.log(
-        "You searched for:",
-        locationInput.value
-    );
-
-    getData();
-
-});
-
-
-// ==========================================
-// DAY 8 - ADD FAVORITE LOCATION
-// ==========================================
-
 favoriteButton.disabled = true;
 
-favoriteButton.addEventListener("click", function () {
-
-    if (!currentLocation) {
-        return;
-    }
-
-    // CHECK FAVORITE USING TYPESCRIPT
-    const alreadyFavorite = isFavorite(
-        favoriteLocations,
-        currentLocation
-    );
-
-    if (alreadyFavorite) {
-
-        statusElement.textContent =
-            `${currentLocation.name} is already in your favorites.`;
-
-        return;
-
-    }
-
-    // ADD FAVORITE USING TYPESCRIPT
-    favoriteLocations = addFavorite(
-        favoriteLocations,
-        currentLocation
-    );
-
-    // SAVE UPDATED FAVORITES
-    localStorage.setItem(
-        "favoriteLocations",
-        JSON.stringify(favoriteLocations)
-    );
-
-    // UPDATE FAVORITE DISPLAY
-    renderFavoriteLocations();
-
-    statusElement.textContent =
-        `${currentLocation.name} successfully added to favorites!`;
-
-    console.log(favoriteLocations);
-
-});
 
 // ==========================================
-// DAY 9 - SEARCH LOCATION FUNCTION
+// DAY 10 - SEARCH FORM EVENT
 // ==========================================
+
+searchForm.addEventListener(
+    "submit",
+    function (event) {
+        event.preventDefault();
+
+        getData();
+    }
+);
+
+
+// ==========================================
+// DAY 11 - ADD FAVORITE LOCATION
+// ==========================================
+
+favoriteButton.addEventListener(
+    "click",
+    function () {
+        if (!currentLocation) {
+            return;
+        }
+
+        const alreadyFavorite = isFavorite(
+            favoriteLocations,
+            currentLocation
+        );
+
+        if (alreadyFavorite) {
+            statusElement.textContent =
+                `${currentLocation.name} is already in your favorites.`;
+
+            return;
+        }
+
+        favoriteLocations = addFavorite(
+            favoriteLocations,
+            currentLocation
+        );
+
+        const saved = saveStorage(
+            "favoriteLocations",
+            favoriteLocations
+        );
+
+        renderFavoriteLocations();
+
+        statusElement.textContent = saved
+            ? `${currentLocation.name} successfully added to favorites!`
+            : `${currentLocation.name} added for this session, but could not be saved.`;
+    }
+);
+
+
+// ==========================================
+// DAY 12 - SEARCH LOCATION
+// ==========================================
+
+// Prevent older search results from
+// overwriting newer search results.
+
+let latestSearchId = 0;
 
 async function getData() {
+
+    const searchId = ++latestSearchId;
 
     const city = locationInput.value.trim();
 
@@ -244,40 +377,53 @@ async function getData() {
 
     favoriteButton.disabled = true;
 
-    if (city === "") {
+    clearLocationDisplay();
 
+    if (city === "") {
         statusElement.textContent =
             "Please enter a city.";
 
         return;
-
     }
+
+    searchButton.disabled = true;
+
+    statusElement.textContent = "Loading...";
 
     try {
 
-        searchButton.disabled = true;
-
-        statusElement.textContent = "Loading...";
-
         // GET LOCATION DATA FROM TYPESCRIPT
 
-        const locationResult = await searchLocation(city);
+        const locationResult =
+            await searchLocation(city);
 
-        console.log(locationResult);
+        // Ignore outdated search results.
+
+        if (searchId !== latestSearchId) {
+            return;
+        }
 
 
+        // ==================================
         // DISPLAY LOCATION INFORMATION
+        // ==================================
 
-        cityElement.textContent = locationResult.name;
+        cityElement.textContent =
+            locationResult.name;
 
-        countryElement.textContent = locationResult.country;
+        countryElement.textContent =
+            locationResult.country;
 
-        latitudeElement.textContent = locationResult.latitude;
+        latitudeElement.textContent =
+            locationResult.latitude;
 
-        longitudeElement.textContent = locationResult.longitude;
+        longitudeElement.textContent =
+            locationResult.longitude;
 
 
+        // ==================================
         // SAVE CURRENT LOCATION
+        // ==================================
 
         currentLocation = {
             name: locationResult.name,
@@ -287,55 +433,59 @@ async function getData() {
         favoriteButton.disabled = false;
 
 
-        // DAY 10 - SAVE RECENT SEARCHES
+        // ==================================
+        // SAVE RECENT SEARCHES
+        // ==================================
 
         recentCities = [
             locationResult.name,
 
-            ...recentCities.filter(function (city) {
-
-                return (
-                    city.toLowerCase() !==
-                    locationResult.name.toLowerCase()
-                );
-
-            })
+            ...recentCities.filter(
+                function (city) {
+                    return (
+                        city.toLowerCase() !==
+                        locationResult.name.toLowerCase()
+                    );
+                }
+            )
 
         ].slice(0, 5);
 
-        localStorage.setItem(
+        const recentSaved = saveStorage(
             "recentCities",
-            JSON.stringify(recentCities)
+            recentCities
         );
 
         renderRecentSearches();
 
 
-        // DAY 11 - CREATE MAP MARKER
+        // ==================================
+        // CREATE MAP POPUP
+        // ==================================
 
-        if (marker) {
+        const popupContent =
+            document.createElement("div");
 
-            marker.remove();
+        const popupTitle =
+            document.createElement("strong");
 
-        }
+        popupTitle.textContent =
+            locationResult.name;
 
-        const popupContent = document.createElement("div");
-
-        const popupTitle = document.createElement("strong");
-
-        popupTitle.textContent = locationResult.name;
-
-        const popupCountry = document.createElement("p");
+        const popupCountry =
+            document.createElement("p");
 
         popupCountry.textContent =
             `Country: ${locationResult.country}`;
 
-        const popupLatitude = document.createElement("p");
+        const popupLatitude =
+            document.createElement("p");
 
         popupLatitude.textContent =
             `Latitude: ${locationResult.latitude}`;
 
-        const popupLongitude = document.createElement("p");
+        const popupLongitude =
+            document.createElement("p");
 
         popupLongitude.textContent =
             `Longitude: ${locationResult.longitude}`;
@@ -347,6 +497,11 @@ async function getData() {
             popupLongitude
         );
 
+
+        // ==================================
+        // CREATE MAP MARKER
+        // ==================================
+
         marker = L.marker([
             locationResult.latitude,
             locationResult.longitude
@@ -356,55 +511,63 @@ async function getData() {
             .openPopup();
 
 
-        // MOVE MAP TO SEARCHED LOCATION
+        // ==================================
+        // MOVE MAP TO LOCATION
+        // ==================================
 
-        map.setView([
-            locationResult.latitude,
-            locationResult.longitude
-        ], 10);
+        map.setView(
+            [
+                locationResult.latitude,
+                locationResult.longitude
+            ],
+            10
+        );
 
-        statusElement.textContent = "";
 
-    } catch (error) {
+        // ==================================
+        // SHOW FINAL STATUS
+        // ==================================
 
-        console.error("Search error:", error);
+        statusElement.textContent = recentSaved
+            ? ""
+            : "Location found, but recent searches could not be saved.";
 
-        cityElement.textContent = "";
+    
+} catch (error) {
 
-        countryElement.textContent = "";
-
-        latitudeElement.textContent = "";
-
-        longitudeElement.textContent = "";
-
-        if (marker) {
-
-            marker.remove();
-
-            marker = null;
-
-        }
-
-        currentLocation = null;
-
-        favoriteButton.disabled = true;
-
-        if (error instanceof TypeError) {
-
-            statusElement.textContent =
-                "Network error. Please check your internet connection.";
-
-        } else {
-
-            statusElement.textContent =
-                error.message || "Something went wrong.";
-
-        }
-
-    } finally {
-
-        searchButton.disabled = false;
-
+    // Ignore errors from outdated searches.
+    if (searchId !== latestSearchId) {
+        return;
     }
 
+    console.error("Search error:", error);
+
+    clearLocationDisplay();
+
+    currentLocation = null;
+
+    favoriteButton.disabled = true;
+
+    if (!navigator.onLine) {
+        statusElement.textContent =
+            "You are offline. Please check your internet connection.";
+    } else if (error instanceof TypeError) {
+        statusElement.textContent =
+            "Unable to connect to the location service. Please try again.";
+    } else if (error instanceof Error) {
+        statusElement.textContent = error.message;
+    } else {
+        statusElement.textContent =
+            "Something went wrong. Please try again.";
+    }
+
+} finally {
+
+        // Only the latest search can
+        // control the search button.
+
+        if (searchId === latestSearchId) {
+            searchButton.disabled = false;
+        }
+    }
 }
