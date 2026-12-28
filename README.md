@@ -1,41 +1,128 @@
 # Global Location Explorer
 
-A simple web application to search for cities and see their locations on an interactive map.
+An interactive web application that allows users to search for cities worldwide and explore their locations on an interactive map.
+
+## Live Demo
+
+[View Global Location Explorer](https://global-location-explorer.vercel.app/)
+
+## Project Overview
+
+Global Location Explorer is a web application that helps users find geographic locations by searching for city names.
+
+The application retrieves location data from the Open-Meteo Geocoding API and displays the results on an interactive map using Leaflet and OpenStreetMap.
+
+Users can also save favorite locations and review their recent searches.
 
 ## Features
 
-- Search for a city.
-- View the country and location coordinates.
-- See the location on an interactive map.
-- Save favorite locations.
-- View recent searches.
-- Remove favorite locations.
+- **City Search:** Search for cities around the world.
+- **Interactive Map:** Display searched locations with map markers.
+- **Location Details:** View the country, latitude, and longitude.
+- **Recent Searches:** Keep track of recently searched cities.
+- **Favorite Locations:** Save frequently visited locations.
+- **Remove Favorites:** Remove saved locations from the favorites list.
+- **Local Storage:** Preserve recent searches and favorite locations after refreshing the page.
+- **Error Handling:** Display helpful messages for empty input and locations that cannot be found.
 
-## Technologies
+## Screenshots
 
-- HTML
-- CSS
-- JavaScript
+### Main Application
+
+![Global Location Explorer Main](screenshots/global-location-explorer-main.png)
+
+### Favorite Locations
+
+![Global Location Explorer Favorites](screenshots/global-location-explorer-favorites.png)
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript (ES6+)
 - TypeScript
 - Leaflet
 - OpenStreetMap
-- Open-Meteo API
+- Open-Meteo Geocoding API
+- Vite
+- Git and GitHub
+- Vercel
 
-## How to Run
+## API Integration
 
-1. Download or clone this project.
-2. Open the project folder in VS Code.
-3. Open the terminal.
-4. Install the dependencies:
+This project uses the Open-Meteo Geocoding API to retrieve geographic information based on city names.
 
-   `npm install`
+The API provides:
 
-5. Start the application:
+- City name
+- Country
+- Latitude
+- Longitude
 
-   `npm run dev`
+The application uses these coordinates to display the selected location on the interactive map.
 
-6. Open the local URL shown in the terminal.
+## Installation and Setup
 
-## About This Project
+### Prerequisites
 
-I built this project to practice web development, JavaScript, TypeScript, API integration, and interactive maps.
+- Node.js
+- npm
+- Git
+
+### Steps
+
+1. Clone this repository:
+
+   ```bash
+   git clone https://github.com/mariarosita050-coder/global-location-explorer.git
+   ```
+
+2. Navigate to the project folder:
+
+   ```bash
+   cd global-location-explorer
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL displayed in your terminal.
+
+## Build for Production
+
+To create a production build, run:
+
+```bash
+npm run build
+```
+
+The production files will be generated in the `dist` folder.
+
+## What I Learned
+
+Through this project, I practiced:
+
+- Building web applications using HTML, CSS, and JavaScript.
+- Using TypeScript interfaces and functions.
+- Fetching and handling data from an external API.
+- Working with asynchronous JavaScript using async/await.
+- Integrating interactive maps with Leaflet.
+- Managing application data with Local Storage.
+- Handling user input and API errors.
+- Using Git and GitHub for version control.
+- Deploying a web application using Vercel.
+
+## Author
+
+**Maria Rosita**
+
+GitHub: [mariarosita050-coder](https://github.com/mariarosita050-coder)
