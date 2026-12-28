@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 
@@ -7,8 +6,8 @@ dist/
 
 # Environment variables
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Generated JavaScript files
 location-service.js
